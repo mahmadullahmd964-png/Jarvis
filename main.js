@@ -1,7 +1,7 @@
 import "./style.css";
 import { auth, db } from "./firebase.js";
 import {
-  onAuthStateChanged, signInWithEmailAndPassword, signOut
+  onAuthStateChanged, signInWithEmailAndPassword, signOut, sendEmailVerification
 } from "firebase/auth";
 import {
   doc, getDoc, setDoc, serverTimestamp
@@ -9,6 +9,8 @@ import {
 
 const OWNER_EMAIL = "mahmadullahmd964@gmail.com";
 const app = document.querySelector("#app");
+// Message to show on the login screen after an automatic sign-out.
+let pendingMessage = "";
 
 function renderLogin(message = "") {
   app.innerHTML = `
@@ -42,12 +44,21 @@ function renderLogin(message = "") {
 
 async function renderDashboard(user) {
   if (!user.emailVerified) {
-    await signOut(auth);
-    return renderLogin("Please verify your owner email address before signing in.");
+    if ((user.email || "").toLowerCase() === OWNER_EMAIL) {
+      try {
+        await sendEmailVerification(user);
+        pendingMessage = "A verification link was sent to your email. Open it, then sign in again. Check the spam folder too.";
+      } catch (error) {
+        pendingMessage = "Could not send the verification email: " + error.message;
+      }
+    } else {
+      pendingMessage = "Access denied: this account is not the configured owner.";
+    }
+    return signOut(auth);
   }
   if ((user.email || "").toLowerCase() !== OWNER_EMAIL) {
-    await signOut(auth);
-    return renderLogin("Access denied: this account is not the configured owner.");
+    pendingMessage = "Access denied: this account is not the configured owner.";
+    return signOut(auth);
   }
 
   const profileRef = doc(db, "owner", user.uid, "private", "profile");
@@ -95,5 +106,8 @@ async function renderDashboard(user) {
 
 onAuthStateChanged(auth, (user) => {
   if (user) renderDashboard(user);
-  else renderLogin();
+  else {
+    renderLogin(pendingMessage);
+    pendingMessage = "";
+  }
 });

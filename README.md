@@ -13,14 +13,14 @@ The assistant language preference is set to Bengali or English. This starter inc
 3. In **Authentication → Users**, add this user manually:
    `mahmadullahmd964@gmail.com`
 4. Set a strong password privately in Firebase. Do not send it to anyone.
-5. Verify the email address using the Firebase email verification flow before signing in.
+5. Sign in once in the app. It sends a verification link to the owner email. Open the link, then sign in again.
 
 There is no public sign-up screen in this app. Only the configured owner email is accepted by the UI and Firestore rules.
 
 ## 2. Add a Firebase Web App
 
 1. In Project settings, add a Web App.
-2. Copy its Firebase web configuration into `src/firebase.js`, replacing every `YOUR_...` placeholder.
+2. `src/firebase.js` is already set up for the `jarvis-14d23` project.
 3. The Firebase web config is intended for client apps. Never put a service-account private key in this project.
 
 ## 3. Publish Firestore rules
@@ -49,12 +49,12 @@ Install the Firebase CLI and sign in:
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use --add
+npm install
 npm run build
 firebase deploy
 ```
 
-The `firebase use --add` command links this folder to your Firebase project.
+The `.firebaserc` file already links this folder to `jarvis-14d23`.
 
 ## Firestore data path
 
